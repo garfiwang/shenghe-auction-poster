@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>盛和私董會｜不動產法拍海報即時產生器</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <script src="./assets/logo_data.js"></script>
+  <style>
+    :root {
+      --bg: #F6F4EF;
+      --surface: #FFFFFF;
+      --border: #E5DEC9;
+      --text: #1F1A14;
+      --muted: #6E6254;
+      --gold: #D49B27;
+      --gold-dark: #B57F15;
+      --brown: #7A2E0E;
+      --red: #C81010;
+      --green: #15803D;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+    }
+
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-bar img {
+      width: 36px;
+      height: 33px;
+      object-fit: contain;
+    }
+
+    .brand-bar h1 {
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--text);
+      letter-spacing: 0.4px;
+    }
+
+    .brand-bar span {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #FEF3C7;
+      color: var(--brown);
+      border: 1px solid #FDE68A;
+      margin-left: 6px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover { background: #FAF7F0; border-color: #D1C5A5; }
+    .btn:active { transform: translateY(1px); }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #E2AC39 0%, #D49B27 100%);
+      border-color: var(--gold-dark);
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(212, 155, 39, 0.28);
+    }
+    .btn-gold:hover { background: linear-gradient(180deg, #D9A12B 0%, #BC8417 100%); }
+
+    .btn-red {
+      background: linear-gradient(180deg, #EF233C 0%, #C81010 100%);
+      border-color: #A10B0B;
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(200, 16, 16, 0.25);
+    }
+    .btn-red:hover { background: linear-gradient(180deg, #DC1C34 0%, #B00C0C 100%); }
+
+    /* Main Grid */
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 20px 48px;
+      display: grid;
+      grid-template-columns: minmax(320px, 1.05fr) minmax(320px, 0.95fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    /* Form Cards */
+    .form-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 2px 10px rgba(122, 46, 14, 0.04);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #F1ECE0;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--brown);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-note {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      background: #F7F4EC;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 540px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .span-2 { grid-column: 1 / -1; }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .auto-tag {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--green);
+      background: #DCFCE7;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .input-wrap {
+      display: flex;
+      align-items: stretch;
+      border: 1.5px solid #DDD5C3;
+      border-radius: 10px;
+      background: #FCFBF8;
+      overflow: hidden;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input-wrap:focus-within {
+      border-color: var(--gold);
+      background: #FFFFFF;
+      box-shadow: 0 0 0 3px rgba(212, 155, 39, 0.16);
+    }
+
+    .input-wrap input {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      padding: 9px 11px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      min-width: 0;
+    }
+
+    .input-unit {
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      background: #F4EFE3;
+      border-left: 1px solid #E6DEC8;
+      white-space: nowrap;
+    }
+
+    .switch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--green);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .switch-label input {
+      accent-color: var(--green);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .recalc-btn {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      border: 1px solid #BBF7D0;
+      background: #F0FDF4;
+      color: var(--green);
+      cursor: pointer;
+    }
+    .recalc-btn:hover { background: #DCFCE7; }
+
+    details.extra-box {
+      margin-top: 10px;
+      border-top: 1px dashed #E6DEC8;
+      padding-top: 10px;
+    }
+
+    details.extra-box summary {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* Preview Column */
+    .preview-col {
+      position: sticky;
+      top: 78px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 8px 28px rgba(122, 46, 14, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    @media (max-width: 920px) {
+      .preview-col { position: static; }
+    }
+
+    .preview-meta {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .canvas-frame {
+      width: 100%;
+      max-width: 510px;
+      aspect-ratio: 3 / 4;
+      background: #FFFFFF;
+      border-radius: 8px;
+      border: 1px solid #E5E7EB;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+      overflow: hidden;
+    }
+
+    canvas#posterCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1F1A14;
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 60;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Top Toolbar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-bar">
+        <img id="headerLogo" alt="盛和 Logo" />
+        <div>
+          <h1>盛和私董會｜法拍海報產生器<span>固定公版・輸入即生成</span></h1>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn" type="button" onclick="loadExample()">📋 帶入龍江路範例</button>
+        <button class="btn" type="button" onclick="clearFields()">🧹 清空欄位</button>
+        <button class="btn btn-gold" type="button" onclick="downloadPoster('png')">⬇ 下載 PNG</button>
+        <button class="btn btn-red" type="button" onclick="downloadPoster('jpeg')">⬇ 下載 JPG</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Left Column: Input Form -->
+    <div class="form-col">
+      <!-- 1. 主標橫幅 -->
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">① 橫幅主標文字</h2>
+          <span class="pill-note">品牌 Logo 與「安心・信任・價值」已固定</span>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="title1">主標第一行</label>
+            <div class="input-wrap">
+              <input id="title1" type="text" placeholder="例：龍江路2樓公寓" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="title2">主標第二行</label>
+            <div class="input-wrap">
+              <input id="title2" type="text" placeholder="例：零公設破盤價" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 基本資訊 -->
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">② 基本資訊表格</h2>
+          <span class="pill-note">欄位標題固定，僅需輸入內容</span>
+        </div>
+        <div class="grid-2">
+          <div class="field span-2">
+            <label for="address">地址</label>
+            <div class="input-wrap">
+              <input id="address" type="text" placeholder="例：台北市中山區龍江路412巷6號2樓" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="propType">類型</label>
+            <div class="input-wrap">
+              <input id="propType" type="text" placeholder="例：公寓" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="area">權狀坪數</label>
+            <div class="input-wrap">
+              <input id="area" type="text" inputmode="decimal" placeholder="例：23.20" />
+              <span class="input-unit">坪</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="auctionDate">投標日</label>
+            <div class="input-wrap">
+              <input id="auctionDate" type="text" placeholder="例：115/12/17 14:30" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="landArea">土地持分</label>
+            <div class="input-wrap">
+              <input id="landArea" type="text" inputmode="decimal" placeholder="例：6.16" />
+              <span class="input-unit">坪</span>
+            </div>
+          </div>
+
+          <div class="field span-2">
+            <label for="strategy">投資策略</label>
+            <div class="input-wrap">
+              <input id="strategy" type="text" placeholder="例：裝修後出售" />
+            </div>
+          </div>
+        </div>
+
+        <details class="extra-box">
+          <summary>＋ 選填：表格右下角保留格（預設留白）</summary>
+          <div class="grid-2" style="margin-top: 10px;">
+            <div class="field">
+              <label for="extraLabel">補充欄位名稱</label>
+              <div class="input-wrap">
+                <input id="extraLabel" type="text" placeholder="例：屋齡 / 現況" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="extraValue">補充欄位內容</label>
+              <div class="input-wrap">
+                <input id="extraValue" type="text" placeholder="例：點交" />
+              </div>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <!-- 3. 核心價格與試算數字 -->
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">③ 核心價格數字（連動 2×2 卡片與紅標）</h2>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <label class="switch-label" title="輸入權狀坪數、拍賣底價、預估市場成交價時自動計算其餘 4 欄">
+              <input id="autoCalc" type="checkbox" checked />
+              自動試算
+            </label>
+            <button class="recalc-btn" type="button" onclick="recalcAll(true)">套用試算</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="basePrice">拍賣底價（同步表格＋左上淺米金卡）</label>
+            <div class="input-wrap">
+              <input id="basePrice" type="text" inputmode="decimal" placeholder="例：1063.6" />
+              <span class="input-unit">萬</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="estTotal">預估市場成交價（左下金黃卡）</label>
+            <div class="input-wrap">
+              <input id="estTotal" type="text" inputmode="decimal" placeholder="例：1500" />
+              <span class="input-unit">萬</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="unitPrice">
+              拍賣單價／權狀坪單價
+              <span class="auto-tag">底價÷坪數</span>
+            </label>
+            <div class="input-wrap">
+              <input id="unitPrice" type="text" inputmode="decimal" placeholder="例：45.84" />
+              <span class="input-unit">萬/坪</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="estUnitPrice">
+              預估每坪單價（右下金黃卡）
+              <span class="auto-tag">成交價÷坪數</span>
+            </label>
+            <div class="input-wrap">
+              <input id="estUnitPrice" type="text" inputmode="decimal" placeholder="例：65" />
+              <span class="input-unit">萬/坪</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="spread">
+              中央圓標「價差」
+              <span class="auto-tag">成交價−底價</span>
+            </label>
+            <div class="input-wrap">
+              <input id="spread" type="text" inputmode="decimal" placeholder="例：436" />
+              <span class="input-unit">萬</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="discount">
+              橫幅紅標「市價折數」
+              <span class="auto-tag">底價÷成交價</span>
+            </label>
+            <div class="input-wrap">
+              <input id="discount" type="text" inputmode="decimal" placeholder="例：71" />
+              <span class="input-unit">折</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Column: Real-Time Canvas Preview -->
+    <aside class="preview-col">
+      <div class="preview-meta">
+        <strong>即時海報預覽（與下載成品 1:1 相同）</strong>
+        <span style="font-family: ui-monospace, monospace;">1200 × 1600 px (3:4)</span>
+      </div>
+      <div class="canvas-frame">
+        <canvas id="posterCanvas" width="1200" height="1600"></canvas>
+      </div>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast">已匯出海報圖檔</div>
+
+  <script>
+    const STORAGE_KEY = "shenghe_auction_poster_v1";
+
+    const DEFAULT_DATA = {
+      title1: "龍江路2樓公寓",
+      title2: "零公設破盤價",
+      address: "台北市中山區龍江路412巷6號2樓",
+      propType: "公寓",
+      area: "23.20",
+      auctionDate: "115/12/17 14:30",
+      landArea: "6.16",
+      strategy: "裝修後出售",
+      extraLabel: "",
+      extraValue: "",
+      basePrice: "1063.6",
+      estTotal: "1500",
+      unitPrice: "45.84",
+      estUnitPrice: "65",
+      spread: "436",
+      discount: "71"
+    };
+
+    const FIELD_IDS = Object.keys(DEFAULT_DATA);
+    const canvas = document.getElementById("posterCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const logoImg = new Image();
+    let logoLoaded = false;
+    logoImg.onload = () => {
+      logoLoaded = true;
+      renderPoster();
+    };
+    if (window.SHENGHE_LOGO_DATA_URI) {
+      logoImg.src = window.SHENGHE_LOGO_DATA_URI;
+      document.getElementById("headerLogo").src = window.SHENGHE_LOGO_DATA_URI;
+    }
+
+    function getFormData() {
+      const data = {};
+      for (const id of FIELD_IDS) {
+        data[id] = document.getElementById(id).value;
+      }
+      return data;
+    }
+
+    function setFormData(data) {
+      for (const id of FIELD_IDS) {
+        document.getElementById(id).value = data[id] ?? "";
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(getFormData()));
+      } catch (_) {}
+    }
+
+    function parseNum(val) {
+      const n = parseFloat(String(val).replace(/,/g, "").trim());
+      return Number.isFinite(n) ? n : NaN;
+    }
+
+    function recalcAll(force = false) {
+      if (!force && !document.getElementById("autoCalc").checked) return;
+      const area = parseNum(document.getElementById("area").value);
+      const basePrice = parseNum(document.getElementById("basePrice").value);
+      const estTotal = parseNum(document.getElementById("estTotal").value);
+
+      if (area > 0 && basePrice > 0) {
+        document.getElementById("unitPrice").value = (basePrice / area).toFixed(2);
+      }
+      if (area > 0 && estTotal > 0) {
+        document.getElementById("estUnitPrice").value = String(Math.round(estTotal / area));
+      }
+      if (estTotal > 0 && basePrice > 0) {
+        document.getElementById("spread").value = String(Math.round(estTotal - basePrice));
+        const pct = Math.round((basePrice / estTotal) * 100);
+        document.getElementById("discount").value = String(pct);
+      }
+      saveState();
+      renderPoster();
+    }
+
+    function loadExample() {
+      setFormData(DEFAULT_DATA);
+      saveState();
+      renderPoster();
+      showToast("已帶入「龍江路2樓公寓」範例");
+    }
+
+    function clearFields() {
+      const empty = {};
+      for (const id of FIELD_IDS) empty[id] = "";
+      setFormData(empty);
+      saveState();
+      renderPoster();
+      showToast("已清空所有欄位");
+    }
+
+    // Canvas Drawing Helpers
+    function roundRectPath(c, x, y, w, h, r) {
+      const radius = typeof r === "number"
+        ? { tl: r, tr: r, br: r, bl: r }
+        : { tl: 0, tr: 0, br: 0, bl: 0, ...r };
+      c.beginPath();
+      c.moveTo(x + radius.tl, y);
+      c.lineTo(x + w - radius.tr, y);
+      c.quadraticCurveTo(x + w, y, x + w, y + radius.tr);
+      c.lineTo(x + w, y + h - radius.br);
+      c.quadraticCurveTo(x + w, y + h, x + w - radius.br, y + h);
+      c.lineTo(x + radius.bl, y + h);
+      c.quadraticCurveTo(x, y + h, x, y + h - radius.bl);
+      c.lineTo(x, y + radius.tl);
+      c.quadraticCurveTo(x, y, x + radius.tl, y);
+      c.closePath();
+    }
+
+    function fitFontSize(text, maxWidth, startSize, minSize, weight = "900") {
+      let size = startSize;
+      while (size > minSize) {
+        ctx.font = `${weight} ${size}px "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif`;
+        if (ctx.measureText(text).width <= maxWidth) break;
+        size -= 2;
+      }
+      return size;
+    }
+
+    function drawFittedText(text, x, y, maxWidth, startSize, minSize, weight = "900", align = "center") {
+      const size = fitFontSize(text, maxWidth, startSize, minSize, weight);
+      ctx.font = `${weight} ${size}px "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif`;
+      ctx.textAlign = align;
+      ctx.textBaseline = "middle";
+      ctx.fillText(text, x, y);
+    }
+
+    function withUnit(val, unit) {
+      const v = String(val || "").trim();
+      return v ? `${v}${unit}` : `—${unit}`;
+    }
+
+    function renderPoster() {
+      const d = getFormData();
+      const W = 1200;
+      const H = 1600;
+      const PAD = 54;
+      const INNER_W = W - PAD * 2; // 1092
+
+      // 1. Background
+      ctx.save();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(0, 0, W, H);
+
+      // 2. Header (Logo + 盛和私董會 + 安心・信任・價值)
+      if (logoLoaded) {
+        ctx.drawImage(logoImg, PAD + 4, 24, 152, 138);
+      }
+      ctx.fillStyle = "#111111";
+      ctx.font = '900 84px "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText("盛和私董會", PAD + 178, 96);
+
+      // Slogan (right tilted)
+      ctx.save();
+      ctx.translate(975, 86);
+      ctx.rotate((-5.5 * Math.PI) / 180);
+      ctx.fillStyle = "#111111";
+      ctx.font = '900 34px "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("安心・信任・價值", 0, -6);
+      ctx.fillStyle = "#7A2E0E";
+      ctx.fillRect(-138, 19, 276, 6);
+      ctx.restore();
+
+      // 3. Golden Title Banner + Red "市價 XX 折" Badge
+      const bannerX = PAD;
+      const bannerY = 186;
+      const bannerW = INNER_W;
+      const bannerH = 198;
+
+      ctx.save();
+      ctx.shadowColor = "rgba(122, 46, 14, 0.22)";
+      ctx.shadowBlur = 18;
+      ctx.shadowOffsetY = 6;
+      const bannerGrad = ctx.createLinearGradient(0, bannerY, 0, bannerY + bannerH);
+      bannerGrad.addColorStop(0, "#E7B442");
+      bannerGrad.addColorStop(0.55, "#D49B27");
+      bannerGrad.addColorStop(1, "#BA7F13");
+      ctx.fillStyle = bannerGrad;
+      roundRectPath(ctx, bannerX, bannerY, bannerW, bannerH, 22);
+      ctx.fill();
+      ctx.restore();
+
+      // Banner Left Title (2 lines or 1 line)
+      const t1 = (d.title1 || "").trim();
+      const t2 = (d.title2 || "").trim();
+      const titleAreaCenterX = bannerX + 382;
+      const titleMaxW = 690;
+
+      ctx.save();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.shadowColor = "rgba(122, 46, 14, 0.38)";
+      ctx.shadowBlur = 6;
+      ctx.shadowOffsetY = 3;
+      if (t1 && t2) {
+        drawFittedText(t1, titleAreaCenterX, bannerY + 66, titleMaxW, 64, 34, "900", "center");
+        drawFittedText(t2, titleAreaCenterX, bannerY + 138, titleMaxW, 64, 34, "900", "center");
+      } else {
+        drawFittedText(t1 || t2 || "請輸入主標文字", titleAreaCenterX, bannerY + bannerH / 2, titleMaxW, 66, 34, "900", "center");
+      }
+      ctx.restore();
+
+      // Right Giant Red Badge ("市價 XX 折")
+      ctx.save();
+      ctx.translate(968, bannerY + bannerH / 2);
+      ctx.shadowColor = "rgba(0, 0, 0, 0.28)";
+      ctx.shadowBlur = 20;
+      ctx.shadowOffsetY = 8;
+
+      const rx = 158;
+      const ry = 118;
+      const badgeGrad = ctx.createRadialGradient(-30, -35, 16, 0, 0, 170);
+      badgeGrad.addColorStop(0, "#FF3A44");
+      badgeGrad.addColorStop(0.7, "#D8151E");
+      badgeGrad.addColorStop(1, "#B00B12");
+
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fillStyle = badgeGrad;
+      ctx.fill();
+
+      ctx.shadowColor = "transparent";
+      ctx.lineWidth = 7;
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.stroke();
+
+      ctx.fillStyle = "#FFE45E";
+      ctx.font = '900 40px "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("市價", 0, -44);
+
+      const discStr = (d.discount || "").trim() ? `${d.discount.trim()} 折` : "— 折";
+      ctx.fillStyle = "#FFFFFF";
+      drawFittedText(discStr, 0, 32, 260, 82, 44, "900", "center");
+      ctx.restore();
+
+      // 4. "基本資訊" Table
+      const tblX = PAD;
+      const tblY = 414;
+      const tblW = INNER_W;
+      const headH = 74;
+      const rowH = 82;
+      const rows = 5;
+      const tblH = headH + rowH * rows; // 484
+
+      // Table outer background + header fill clipped to rounded rect
+      ctx.save();
+      roundRectPath(ctx, tblX, tblY, tblW, tblH, 18);
+      ctx.clip();
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(tblX, tblY, tblW, tblH);
+
+      const tblHeadGrad = ctx.createLinearGradient(0, tblY, 0, tblY + headH);
+      tblHeadGrad.addColorStop(0, "#FDF4E0");
+      tblHeadGrad.addColorStop(1, "#F5D99B");
+      ctx.fillStyle = tblHeadGrad;
+      ctx.fillRect(tblX, tblY, tblW, headH);
+
+      // Grid lines
+      const col1W = 205;
+      const col2W = 341; // 205 + 341 = 546 (half of 1092)
+      const col3W = 218;
+      // col4W = 328
+
+      ctx.strokeStyle = "#7A2E0E";
+      ctx.lineWidth = 2.5;
+
+      // Horizontal lines
+      for (let i = 0; i < rows; i++) {
+        const y = tblY + headH + i * rowH;
+        ctx.beginPath();
+        ctx.moveTo(tblX, y);
+        ctx.lineTo(tblX + tblW, y);
+        ctx.stroke();
+      }
+
+      // Vertical lines
+      // Line after col1 (starts from row 0)
+      ctx.beginPath();
+      ctx.moveTo(tblX + col1W, tblY + headH);
+      ctx.lineTo(tblX + col1W, tblY + tblH);
+      ctx.stroke();
+
+      // Midline (starts from row 1, since row 0 address spans col2..4)
+      ctx.beginPath();
+      ctx.moveTo(tblX + col1W + col2W, tblY + headH + rowH);
+      ctx.lineTo(tblX + col1W + col2W, tblY + tblH);
+      ctx.stroke();
+
+      // Line after col3 (starts from row 1)
+      ctx.beginPath();
+      ctx.moveTo(tblX + col1W + col2W + col3W, tblY + headH + rowH);
+      ctx.lineTo(tblX + col1W + col2W + col3W, tblY + tblH);
+      ctx.stroke();
+
+      ctx.restore();
+
+      // Outer border on top
+      ctx.strokeStyle = "#7A2E0E";
+      ctx.lineWidth = 3.5;
+      roundRectPath(ctx, tblX, tblY, tblW, tblH, 18);
+      ctx.stroke();
+
+      // Table Header Title
+      ctx.fillStyle = "#111111";
+      ctx.font = '900 38px "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("基本資訊", tblX + tblW / 2, tblY + headH / 2 + 1);
+
+      // Table Cells Text
+      const cellPadL = 20;
+      const drawCell = (text, x, y, maxW, isLabel) => {
+        ctx.fillStyle = isLabel ? "#111111" : "#1F2937";
+        const weight = isLabel ? "900" : "500";
+        drawFittedText(text, x + cellPadL, y, maxW - cellPadL * 1.6, 30, 20, weight, "left");
+      };
+
+      const rowCenterY = (idx) => tblY + headH + idx * rowH + rowH / 2 + 1;
+
+      // Row 0: Address
+      drawCell("地址", tblX, rowCenterY(0), col1W, true);
+      drawCell(d.address || "", tblX + col1W, rowCenterY(0), tblW - col1W, false);
+
+      // Row 1: 類型 | 權狀坪數
+      drawCell("類型", tblX, rowCenterY(1), col1W, true);
+      drawCell(d.propType || "", tblX + col1W, rowCenterY(1), col2W, false);
+      drawCell("權狀坪數", tblX + col1W + col2W, rowCenterY(1), col3W, true);
+      drawCell(d.area ? `${d.area}坪` : "", tblX + col1W + col2W + col3W, rowCenterY(1), tblW - col1W - col2W - col3W, false);
+
+      // Row 2: 投標日 | 土地持分
+      drawCell("投標日", tblX, rowCenterY(2), col1W, true);
+      drawCell(d.auctionDate || "", tblX + col1W, rowCenterY(2), col2W, false);
+      drawCell("土地持分", tblX + col1W + col2W, rowCenterY(2), col3W, true);
+      drawCell(d.landArea ? `${d.landArea}坪` : "", tblX + col1W + col2W + col3W, rowCenterY(2), tblW - col1W - col2W - col3W, false);
+
+      // Row 3: 拍賣底價 | 權狀坪單價
+      drawCell("拍賣底價", tblX, rowCenterY(3), col1W, true);
+      drawCell(d.basePrice ? `${d.basePrice}萬` : "", tblX + col1W, rowCenterY(3), col2W, false);
+      drawCell("權狀坪單價", tblX + col1W + col2W, rowCenterY(3), col3W, true);
+      drawCell(d.unitPrice ? `${d.unitPrice}萬/坪` : "", tblX + col1W + col2W + col3W, rowCenterY(3), tblW - col1W - col2W - col3W, false);
+
+      // Row 4: 投資策略 | Optional Extra
+      drawCell("投資策略", tblX, rowCenterY(4), col1W, true);
+      drawCell(d.strategy || "", tblX + col1W, rowCenterY(4), col2W, false);
+      if ((d.extraLabel || "").trim()) {
+        drawCell(d.extraLabel.trim(), tblX + col1W + col2W, rowCenterY(4), col3W, true);
+      }
+      if ((d.extraValue || "").trim()) {
+        drawCell(d.extraValue.trim(), tblX + col1W + col2W + col3W, rowCenterY(4), tblW - col1W - col2W - col3W, false);
+      }
+
+      // 5. 2x2 Comparison Cards Grid
+      const gridY = 932;
+      const gap = 24;
+      const cardW = (INNER_W - gap) / 2; // 534
+      const cardH = 294;
+      const leftX = PAD;
+      const rightX = PAD + cardW + gap; // 612
+      const topY = gridY;
+      const botY = gridY + cardH + gap; // 1250
+
+      // Top-Left Card: 淺米金 (#FCEFD2)
+      const tlGrad = ctx.createLinearGradient(0, topY, 0, topY + cardH);
+      tlGrad.addColorStop(0, "#FDF6E4");
+      tlGrad.addColorStop(1, "#FCEFD2");
+      ctx.fillStyle = tlGrad;
+      roundRectPath(ctx, leftX, topY, cardW, cardH, 24);
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#EFE0B8";
+      ctx.stroke();
+
+      ctx.fillStyle = "#111111";
+      drawFittedText("拍賣底價", leftX + cardW / 2 - 22, topY + 94, cardW - 60, 44, 28, "900", "center");
+      drawFittedText(withUnit(d.basePrice, "萬"), leftX + cardW / 2 - 24, topY + 186, cardW - 90, 74, 42, "900", "center");
+
+      // Top-Right Card: 亮紅色卡片
+      const trGrad = ctx.createLinearGradient(0, topY, 0, topY + cardH);
+      trGrad.addColorStop(0, "#FF2638");
+      trGrad.addColorStop(1, "#C81010");
+      ctx.fillStyle = trGrad;
+      roundRectPath(ctx, rightX, topY, cardW, cardH, 24);
+      ctx.fill();
+
+      ctx.fillStyle = "#FFFFFF";
+      drawFittedText("拍賣單價", rightX + cardW / 2 + 22, topY + 94, cardW - 60, 44, 28, "900", "center");
+      drawFittedText(withUnit(d.unitPrice, "萬/坪"), rightX + cardW / 2 + 24, topY + 186, cardW - 86, 68, 38, "900", "center");
+
+      // Bottom-Left Card: #D49B27 金黃漸層
+      const blGrad = ctx.createLinearGradient(0, botY, 0, botY + cardH);
+      blGrad.addColorStop(0, "#E4AF3C");
+      blGrad.addColorStop(0.55, "#D49B27");
+      blGrad.addColorStop(1, "#BC8214");
+      ctx.fillStyle = blGrad;
+      roundRectPath(ctx, leftX, botY, cardW, cardH, 24);
+      ctx.fill();
+
+      ctx.fillStyle = "#FFFFFF";
+      drawFittedText("預估市場成交價", leftX + cardW / 2 - 24, botY + 124, cardW - 110, 40, 24, "900", "center");
+      drawFittedText(withUnit(d.estTotal, "萬"), leftX + cardW / 2 - 22, botY + 214, cardW - 80, 74, 42, "900", "center");
+
+      // Bottom-Right Card: #D49B27 金黃漸層
+      const brGrad = ctx.createLinearGradient(0, botY, 0, botY + cardH);
+      brGrad.addColorStop(0, "#E4AF3C");
+      brGrad.addColorStop(0.55, "#D49B27");
+      brGrad.addColorStop(1, "#BC8214");
+      ctx.fillStyle = brGrad;
+      roundRectPath(ctx, rightX, botY, cardW, cardH, 24);
+      ctx.fill();
+
+      ctx.fillStyle = "#FFFFFF";
+      drawFittedText("預估每坪單價", rightX + cardW / 2 + 24, botY + 124, cardW - 110, 40, 24, "900", "center");
+      drawFittedText(withUnit(d.estUnitPrice, "萬/坪"), rightX + cardW / 2 + 22, botY + 214, cardW - 80, 72, 40, "900", "center");
+
+      // 6. Center Overlapping Hero Circle Badge ("價差 XXX萬")
+      const centerX = W / 2;
+      const centerY = gridY + cardH + gap / 2; // 1238
+      const circleR = 114;
+
+      ctx.save();
+      ctx.translate(centerX, centerY);
+      ctx.rotate((-6 * Math.PI) / 180);
+
+      ctx.shadowColor = "rgba(0, 0, 0, 0.30)";
+      ctx.shadowBlur = 22;
+      ctx.shadowOffsetY = 8;
+
+      const cGrad = ctx.createRadialGradient(-25, -30, 12, 0, 0, circleR);
+      cGrad.addColorStop(0, "#FF3A44");
+      cGrad.addColorStop(0.75, "#C81010");
+      cGrad.addColorStop(1, "#9B0808");
+
+      ctx.beginPath();
+      ctx.arc(0, 0, circleR, 0, Math.PI * 2);
+      ctx.fillStyle = cGrad;
+      ctx.fill();
+
+      ctx.shadowColor = "transparent";
+      ctx.lineWidth = 8;
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.stroke();
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = '900 36px "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("價差", 0, -40);
+
+      drawFittedText(withUnit(d.spread, "萬"), 0, 24, 186, 62, 34, "900", "center");
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    function downloadPoster(format) {
+      renderPoster();
+      const d = getFormData();
+      const slug = (d.title1 || "法拍物件").replace(/[\\/:*?"<>|\s]+/g, "_");
+      const ext = format === "jpeg" ? "jpg" : "png";
+      const mime = format === "jpeg" ? "image/jpeg" : "image/png";
+      const dataUrl = canvas.toDataURL(mime, 0.96);
+
+      const link = document.createElement("a");
+      link.download = `盛和私董會_${slug}.${ext}`;
+      link.href = dataUrl;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      showToast(`已下載 ${ext.toUpperCase()} 高解析海報`);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    // Bind events
+    const triggerAutoIds = new Set(["area", "basePrice", "estTotal"]);
+    for (const id of FIELD_IDS) {
+      const el = document.getElementById(id);
+      el.addEventListener("input", () => {
+        if (triggerAutoIds.has(id)) {
+          recalcAll(false);
+        } else {
+          saveState();
+          renderPoster();
+        }
+      });
+    }
+
+    document.getElementById("autoCalc").addEventListener("change", (e) => {
+      if (e.target.checked) recalcAll(true);
+    });
+
+    // Initialize state
+    (async function init() {
+      let loaded = null;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) loaded = JSON.parse(raw);
+      } catch (_) {}
+      setFormData(loaded || DEFAULT_DATA);
+
+      renderPoster();
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+        renderPoster();
+      }
+    })();
+  </script>
+</body>
+</html>
