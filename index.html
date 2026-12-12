@@ -733,7 +733,7 @@
       ctx.fillRect(0, 0, W, H);
 
       // 2. Header (Logo + 盛和私董會 + 安心・信任・價值)
-      if (logoLoaded) {
+      if (logoLoaded || (logoImg.complete && logoImg.naturalWidth > 0)) {
         ctx.drawImage(logoImg, PAD + 4, 24, 152, 138);
       }
       ctx.fillStyle = "#111111";
@@ -1100,6 +1100,12 @@
       } catch (_) {}
       setFormData(loaded || DEFAULT_DATA);
 
+      if (logoImg.decode) {
+        try {
+          await logoImg.decode();
+          logoLoaded = true;
+        } catch (_) {}
+      }
       renderPoster();
       if (document.fonts && document.fonts.ready) {
         await document.fonts.ready;
